@@ -1,76 +1,13 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Subway Surfers Overlay</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;background:#000;width:100vw;height:100vh;position:relative}
-#unityContainer{width:100%;height:100%}
-.overlay{position:fixed;z-index:20;font-family:Arial,sans-serif;font-weight:bold;color:white;text-shadow:2px 2px black;pointer-events:none}
-#fpsCounter{top:15px;left:15px;font-size:22px}
-#timer{top:15px;right:15px;font-size:22px}
-#keysDisplay{bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
-.keyBox{width:45px;height:45px;border:2px solid white;border-radius:6px;display:grid;place-items:center;font-size:18px;background:rgba(0,0,0,0.45)}
-.keyActive{background:rgba(0,255,0,0.65)}
-</style>
-</head>
-<body>
-<div id="unityContainer"></div>
-<div id="fpsCounter" class="overlay">FPS: 0</div>
-<div id="timer" class="overlay">00:00.00</div>
-<div id="keysDisplay" class="overlay">
-<div class="keyBox" id="keyW">W</div>
-<div class="keyBox" id="keyA">A</div>
-<div class="keyBox" id="keyS">S</div>
-<div class="keyBox" id="keyD">D</div>
-</div>
-<script>
-const params = new URLSearchParams(window.location.search);
-const buildNome = params.get("build") || "barcelona";
 window.config = {
     loader: "unity",
     debug: false,
     maxRatio: 16 / 9,
-    minRatio: 9 / 16,
-    unityWebglBuildUrl: `builds/${buildNome}/Build/${buildNome.charAt(0).toUpperCase() + buildNome.slice(1)}.json`
+    minRatio: 9 / 16
 };
-const scriptUnity = document.createElement('script');
-scriptUnity.src = `builds/${buildNome}/Build/master-loader.js`;
-document.body.appendChild(scriptUnity);
 
-let lastTime = performance.now();
-let frameCount = 0;
-const fpsElement = document.getElementById("fpsCounter");
-function countFPS(){
-    frameCount++;
-    const now = performance.now();
-    if(now - lastTime >= 1000){
-        fpsElement.innerText = `FPS: ${frameCount}`;
-        frameCount = 0;
-        lastTime = now;
-    }
-    requestAnimationFrame(countFPS);
+if(buildNome === "havana"){
+    window.config.unityWebglBuildUrl = `builds/${buildNome}/Build/Havana_4.json`;
 }
-requestAnimationFrame(countFPS);
-
-const timerElement = document.getElementById("timer");
-let startTime = Date.now();
-function cronometro(){
-    const tempoPassado = Date.now() - startTime;
-    const segundosTotal = tempoPassado / 1000;
-    const minutos = Math.floor(segundosTotal / 60);
-    const segundos = Math.floor(segundosTotal % 60);
-    const centesimos = Math.floor((segundosTotal * 100) % 100);
-    timerElement.innerText = `${String(minutos).padStart(2,'0')}:${String(segundos).padStart(2,'0')}.${String(centesimos).padStart(2,'0')}`;
-    requestAnimationFrame(cronometro);
+else if(buildNome === "barcelona"){
+    window.config.unityWebglBuildUrl = `builds/${buildNome}/Build/Barcelona_1.json`;
 }
-cronometro();
-
-const keys = {"KeyW": document.getElementById("keyW"),"KeyA": document.getElementById("keyA"),"KeyS": document.getElementById("keyS"),"KeyD": document.getElementById("keyD")};
-window.addEventListener("keydown", (e)=>{if(keys[e.code]) keys[e.code].classList.add("keyActive")});
-window.addEventListener("keyup", (e)=>{if(keys[e.code]) keys[e.code].classList.remove("keyActive")});
-</script>
-</body>
-</html>
